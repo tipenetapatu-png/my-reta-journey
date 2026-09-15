@@ -356,6 +356,23 @@ function loadDateEntry(dateStr){
   saveDraft();
 }
 
+
+function dedupeHistoryByDate(){
+  const byDate=new Map();
+  const score=e=>Object.entries(e||{}).filter(([k,v])=>!['id','date'].includes(k)&&String(v??'').trim()!=='').length;
+  [...entries].sort((a,b)=>Number(a.id||0)-Number(b.id||0)).forEach(e=>{
+    if(!e || !e.date)return;
+    const old=byDate.get(e.date);
+    if(!old || score(e)>=score(old))byDate.set(e.date,e);
+  });
+  const clean=[...byDate.values()].sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id||0)-Number(a.id||0));
+  if(clean.length!==entries.length){
+    entries=clean;
+    localStorage.setItem(KEY,JSON.stringify(entries));
+  }
+}
+dedupeHistoryByDate();
+
 function hasMeaningfulData(obj){
   return !!obj && Object.entries(obj).some(([k,v])=>
     !['id','_savedAt','date'].includes(k) && String(v??'').trim()!==''
@@ -374,8 +391,8 @@ function commitObjectToHistory(x){
   delete x._savedAt;
   if(!x.id)x.id=Date.now();
 
-  const byId=x.id?entries.findIndex(e=>e.id===Number(x.id)):-1;
-  const byDate=entries.findIndex(e=>e.date===x.date && Number(e.id)!==Number(x.id));
+  const byId=x.id?entries.findIndex(e=>String(e.id)===String(x.id)):-1;
+  const byDate=entries.findIndex(e=>e.date===x.date && String(e.id)!==String(x.id));
 
   if(byId>=0){
     entries[byId]=x;
@@ -517,18 +534,62 @@ $('cancelEdit').onclick=()=>{
 };
 
 window.editEntry=id=>{
-  const e=entries.find(x=>Number(x.id)===Number(id));
+  const e=entries.find(x=>String(x.id)===String(id));
   if(!e){toast('Entry not found');return;}
   localStorage.removeItem('myRetaJourneyHomeMode');
   clearDraft();
   $('date').value=e.date;
   populateForm(e);
+  $('editingId').value=e.id;
   saveDraft();
   scrollToForm();
-}
-window.delEntry=id=>{let i=entries.findIndex(x=>x.id===id);if(i<0)return;if(confirm('Delete this entry?')){deleted=[entries[i]];entries.splice(i,1);save();toast('Deleted — you can restore it')}}
-$('restoreDeleted').onclick=()=>{if(!deleted)return alert('Nothing to restore.');entries.push(...deleted);deleted=null;save();toast('Restored')}
-$('deleteAll').onclick=()=>{if(confirm('Delete ALL entries?')){deleted=[...entries];entries=[];save();toast('All deleted — Restore Last Deleted is available')}}
+};
+
+window.delEntry=id=>{
+  const i=entries.findIndex(x=>String(x.id)===String(id));
+  if(i<0){toast('Entry not found');return;}
+  if(confirm('Delete this entry?')){
+    deleted=[{...entries[i]}];
+    entries.splice(i,1);
+    // If the deleted record is currently loaded, clear its editing identity/draft
+    if(String(val('editingId'))===String(id)){
+      clearDraft();
+      clearFormFields(true);
+      $('date').value=today();
+    }
+    save();
+    render();
+    toast('Deleted — you can restore it');
+  }
+};
+
+$('restoreDeleted').onclick=()=>{
+  if(!deleted || !deleted.length){alert('Nothing to restore.');return;}
+  deleted.forEach(e=>{
+    const i=entries.findIndex(x=>String(x.id)===String(e.id));
+    const sameDate=entries.findIndex(x=>x.date===e.date);
+    if(i>=0)entries[i]={...e};
+    else if(sameDate>=0)entries[sameDate]={...e,id:entries[sameDate].id};
+    else entries.push({...e});
+  });
+  deleted=null;
+  save();
+  render();
+  toast('Restored');
+};
+
+$('deleteAll').onclick=()=>{
+  if(confirm('Delete ALL entries?')){
+    deleted=entries.map(e=>({...e}));
+    entries=[];
+    clearDraft();
+    clearFormFields(true);
+    $('date').value=today();
+    save();
+    render();
+    toast('All deleted — Restore Last Deleted is available');
+  }
+};
 
 function dashboard(){if(!profile)return;let asc=[...entries].sort((a,b)=>a.date.localeCompare(b.date)),w=asc.filter(e=>e.weight),cur=w.length?Number(w.at(-1).weight):profile.start;let change=cur!=null&&profile.start!=null?cur-profile.start:null,rem=cur!=null&&profile.goal!=null?cur-profile.goal:null,lastR=[...entries].find(e=>e.retaDose);
 $('dCurrent').textContent=cur!=null?cur.toFixed(2)+' kg':'—';$('dChange').textContent=change!=null?(change>0?'+':'')+change.toFixed(2)+' kg':'—';$('dRemaining').textContent=rem!=null?Math.abs(rem).toFixed(2)+' kg':'—';$('dReta').textContent=lastR?lastR.retaDose+' mg':'—';

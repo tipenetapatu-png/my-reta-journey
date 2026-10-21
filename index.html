@@ -40,6 +40,9 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 
 #toast{position:fixed;right:15px;bottom:15px;background:#263238;color:#fff;padding:11px 14px;border-radius:9px;display:none;z-index:20}
 @media(max-width:700px){.grid,.stats,.entryGrid{grid-template-columns:1fr}header{position:static}}
+
+.dashboardStatButton{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;border:1px solid rgba(100,180,190,.5)}
+.dashboardStatButton:focus-visible{outline:3px solid #26c6da;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -68,8 +71,8 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h2>Dashboard</h2><div id="welcome" class="profileName"></div></div><button class="secondary" id="editProfile">Edit Profile</button></div>
 <div class="stats">
 <div class="stat"><small>Current Weight</small><b id="dCurrent">—</b></div>
-<div class="stat"><small>Total Change</small><b id="dChange">—</b></div>
-<div class="stat"><small>Goal Remaining</small><b id="dRemaining">—</b></div>
+<button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('change')"><small>Total Change</small><b id="dChange">—</b></button>
+<button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('remaining')"><small>Goal Remaining</small><b id="dRemaining">—</b></button>
 <div class="stat"><small>Last Reta</small><b id="dReta">—</b></div>
 </div>
 <div style="margin-top:10px">
@@ -597,11 +600,23 @@ let lastBP=[...entries].find(e=>e.bpSys||e.bpDia||e.bpPul);
 $('dSys').textContent=lastBP&&lastBP.bpSys?lastBP.bpSys:'—';$('dDia').textContent=lastBP&&lastBP.bpDia?lastBP.bpDia:'—';$('dPul').textContent=lastBP&&lastBP.bpPul?lastBP.bpPul:'—';
 let pct=0;if(profile.start!=null&&profile.goal!=null&&cur!=null&&profile.start!==profile.goal)pct=Math.max(0,Math.min(100,((profile.start-cur)/(profile.start-profile.goal))*100));$('goalBar').style.width=pct+'%';$('goalText').textContent=Math.round(pct)+'% toward goal'}
 
+window.showDashboardMetric=(kind)=>{
+  if(!profile){toast('Create your profile first');return;}
+  const weights=[...entries].filter(e=>e.weight!=='' && e.weight!=null && Number.isFinite(Number(e.weight))).sort((a,b)=>a.date.localeCompare(b.date));
+  const start=profile.start===''||profile.start==null?null:Number(profile.start);
+  const goal=profile.goal===''||profile.goal==null?null:Number(profile.goal);
+  const current=weights.length?Number(weights[weights.length-1].weight):start;
+  if(kind==='change'){
+    alert(start==null||current==null?'Enter a starting weight and a weight entry to see Total Change.':`Total Change\n\nStarting weight: ${start.toFixed(2)} kg\nCurrent weight: ${current.toFixed(2)} kg\nChange: ${(current-start>0?'+':'')+(current-start).toFixed(2)} kg`);
+  }else{
+    alert(goal==null||current==null?'Enter a goal weight and current weight to see Goal Remaining.':`Goal Remaining\n\nCurrent weight: ${current.toFixed(2)} kg\nGoal weight: ${goal.toFixed(2)} kg\nDifference: ${(current-goal).toFixed(2)} kg\n(Positive means above goal; negative means below goal.)`);
+  }
+};
 function range(n){let c=new Date();c.setDate(c.getDate()-n+1);c.setHours(0,0,0,0);return n>1000?entries:entries.filter(e=>new Date(e.date+'T00:00:00')>=c)}
 window.showProgress=(n,label)=>{let a=range(n).sort((x,y)=>x.date.localeCompare(y.date)),w=a.filter(e=>e.weight).map(e=>Number(e.weight)),chg=w.length>1?w.at(-1)-w[0]:null,days=a.length||1;
 let energy={Good:0,Low:0,High:0},app={Reduced:0,Normal:0};a.forEach(e=>{if(energy[e.energy]!=null)energy[e.energy]++;if(app[e.appetite]!=null)app[e.appetite]++});
 let bp=a.filter(e=>e.bpSys&&e.bpDia);let avgSys=bp.length?Math.round(bp.reduce((s,e)=>s+Number(e.bpSys),0)/bp.length):null,avgDia=bp.length?Math.round(bp.reduce((s,e)=>s+Number(e.bpDia),0)/bp.length):null,avgPul=bp.filter(e=>e.bpPul).length?Math.round(bp.filter(e=>e.bpPul).reduce((s,e)=>s+Number(e.bpPul),0)/bp.filter(e=>e.bpPul).length):null;
-$('progress').innerHTML=`<h3>${label} Progress</h3><div class="stats"><div class="stat"><small>Weight Change</small><b>${chg==null?'—':(chg>0?'+':'')+chg.toFixed(2)+' kg'}</b></div><div class="stat"><small>Avg Water / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.water),0)/days)} ml</b></div><div class="stat"><small>Avg Protein / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.protein),0)/days)} g</b></div><div class="stat"><small>Walk Total</small><b>${a.reduce((s,e)=>s+sum(e.walk),0)} min</b></div></div><p class="muted"><strong>Blood pressure average:</strong> ${avgSys??'—'}/${avgDia??'—'} &nbsp; Pulse ${avgPul??'—'} &nbsp; | &nbsp; Gym ${a.reduce((s,e)=>s+sum(e.gym),0)} min<br>Reta doses: ${a.filter(e=>e.retaDose).length} &nbsp; | &nbsp; Energy — Good ${energy.Good}, Low ${energy.Low}, High ${energy.High} &nbsp; | &nbsp; Appetite — Reduced ${app.Reduced}, Normal ${app.Normal}</p>`;drawChart(a)}
+$('progress').innerHTML=`<h3>${label} Progress</h3><div class="stats"><div class="stat"><small>Weight Change</small><b>${chg==null?'—':(chg>0?'+':'')+chg.toFixed(2)+' kg'}</b></div><div class="stat"><small>Avg Water / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.water),0)/days)} ml</b></div><div class="stat"><small>Avg Protein / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.protein),0)/days)} g</b></div><div class="stat"><small>Walk Total</small><b>${a.reduce((s,e)=>s+sum(e.walk),0)} min</b></div></div><p class="muted"><strong>Blood pressure average:</strong> ${avgSys??'—'}/${avgDia??'—'} &nbsp; Pulse ${avgPul??'—'} &nbsp; | &nbsp; Gym ${a.reduce((s,e)=>s+sum(e.gym),0)} min<br>Reta doses: ${a.filter(e=>e.retaDose).length} &nbsp; | &nbsp; Energy — Good ${energy.Good}, Low ${energy.Low}, High ${energy.High} &nbsp; | &nbsp; Appetite — Reduced ${app.Reduced}, Normal ${app.Normal}</p>`;drawChart(a);$('progress').scrollIntoView({behavior:'smooth',block:'start'});}
 function drawChart(a=entries){let c=$('chart'),ctx=c.getContext('2d'),d=[...a].filter(e=>e.weight).sort((x,y)=>x.date.localeCompare(y.date));ctx.clearRect(0,0,c.width,c.height);if(d.length<1){ctx.fillText('Add weight entries to display your graph.',30,40);return}let ys=d.map(e=>Number(e.weight)),min=Math.min(...ys)-1,max=Math.max(...ys)+1,pad=40;ctx.beginPath();d.forEach((e,i)=>{let x=pad+(i*(c.width-2*pad)/Math.max(1,d.length-1)),y=c.height-pad-((Number(e.weight)-min)/(max-min))*(c.height-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillText(max.toFixed(1)+' kg',5,pad);ctx.fillText(min.toFixed(1)+' kg',5,c.height-pad)}
 
 function filtered(){let a=[...entries],f=val('filter'),q=val('search').toLowerCase();if(f!=='all')a=range(Number(f));if(q)a=a.filter(e=>Object.values(e).join(' ').toLowerCase().includes(q));return a}

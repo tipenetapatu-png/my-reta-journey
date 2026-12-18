@@ -43,10 +43,11 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 
 .dashboardStatButton{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;border:1px solid rgba(100,180,190,.5)}
 .dashboardStatButton:focus-visible{outline:3px solid #26c6da;outline-offset:2px}
-.foodSelected{background:var(--accent)!important;color:white!important} </style>
+.foodSelected{background:var(--accent)!important;color:white!important}  .bpHistoryTable{width:100%;border-collapse:collapse;font-size:13px;text-align:center}.bpHistoryTable th,.bpHistoryTable td{padding:8px 3px;border-bottom:1px solid var(--line)}.bpHistoryTable th:first-child,.bpHistoryTable td:first-child{text-align:left}.bpOlder summary{cursor:pointer;font-weight:bold;padding:12px 0;color:var(--accent2)}
+</style>
 </head>
 <body>
-<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 7.3.0</small>
+<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 7.3.1</small>
 <div class="actions" style="margin-top:10px">
 <button id="installApp" class="secondary hidden" type="button">Install App</button>
 <button id="iosInstallHelp" class="installHelp hidden" type="button">Install on iPhone</button>
@@ -81,7 +82,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <div class="bpCard"><small>SYS</small><b id="dSys">—</b></div>
 <div class="bpCard"><small>DIA</small><b id="dDia">—</b></div>
 <div class="bpCard"><small>PUL</small><b id="dPul">—</b></div>
-</div></div>
+</div><p class="muted" id="bpLatestDate"></p><h3>Blood Pressure History</h3><div id="bpRecent"></div><details class="bpOlder" id="bpOlder" hidden><summary id="bpOlderLabel">Show older readings</summary><div id="bpOlderRows"></div></details></div>
 <div style="margin-top:12px"><small>Goal progress</small><div class="bar"><div id="goalBar" style="width:0%"></div></div><div id="goalText" class="muted"></div></div>
 <div class="actions"><button class="primary" onclick="scrollToForm()">NEW ENTRY</button><button class="secondary" onclick="showProgress(7,'Weekly')">WEEKLY PROGRESS</button><button class="secondary" onclick="showProgress(30,'Monthly')">MONTHLY PROGRESS</button><button class="secondary" onclick="document.getElementById('historyCard').scrollIntoView({behavior:'smooth'})">HISTORY</button></div>
 </section>
@@ -205,7 +206,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <script>
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 
-const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='7.3.0';
+const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='7.3.1';
 let entries=JSON.parse(localStorage.getItem(KEY)||'[]'),profile=JSON.parse(localStorage.getItem(PROFILE)||'null'),deleted=null;
 
 function migrateLegacyEntries(){
@@ -532,9 +533,20 @@ $('deleteAll').onclick=()=>{
   }
 };
 
+function renderBPHistory(){
+ const readings=entries.filter(e=>e.bpSys||e.bpDia||e.bpPul).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));
+ const table=rows=>'<table class="bpHistoryTable"><thead><tr><th>Date</th><th>SYS</th><th>DIA</th><th>PUL</th></tr></thead><tbody>'+rows.map(e=>'<tr><td>'+esc(e.date)+'</td>'+['bpSys','bpDia','bpPul'].map(k=>'<td>'+esc(e[k]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ $('bpLatestDate').textContent=readings.length?'Recorded: '+readings[0].date:'No readings recorded';
+ $('bpRecent').innerHTML=readings.length?table(readings.slice(0,5)):'<p class="muted">No blood pressure readings yet.</p>';
+ $('bpOlder').hidden=readings.length<=5;
+ if(readings.length<=5)$('bpOlder').open=false;
+ $('bpOlderLabel').textContent=($('bpOlder').open?'Hide':'Show')+' older readings ('+Math.max(0,readings.length-5)+')';
+ $('bpOlderRows').innerHTML=readings.length>5?table(readings.slice(5)):'';
+ return readings[0];
+}
 function dashboard(){if(!profile)return;let asc=[...entries].sort((a,b)=>a.date.localeCompare(b.date)),w=asc.filter(e=>e.weight),cur=w.length?Number(w.at(-1).weight):profile.start;let change=cur!=null&&profile.start!=null?cur-profile.start:null,rem=cur!=null&&profile.goal!=null?cur-profile.goal:null,lastR=[...entries].find(e=>e.retaDose);
 $('dCurrent').textContent=cur!=null?cur.toFixed(2)+' kg':'—';$('dChange').textContent=change!=null?(change>0?'+':'')+change.toFixed(2)+' kg':'—';$('dRemaining').textContent=rem!=null?Math.abs(rem).toFixed(2)+' kg':'—';$('dReta').textContent=lastR?lastR.retaDose+' mg':'—';
-let lastBP=[...entries].find(e=>e.bpSys||e.bpDia||e.bpPul);
+let lastBP=renderBPHistory();
 $('dSys').textContent=lastBP&&lastBP.bpSys?lastBP.bpSys:'—';$('dDia').textContent=lastBP&&lastBP.bpDia?lastBP.bpDia:'—';$('dPul').textContent=lastBP&&lastBP.bpPul?lastBP.bpPul:'—';
 let pct=0;if(profile.start!=null&&profile.goal!=null&&cur!=null&&profile.start!==profile.goal)pct=Math.max(0,Math.min(100,((profile.start-cur)/(profile.start-profile.goal))*100));$('goalBar').style.width=pct+'%';$('goalText').textContent=Math.round(pct)+'% toward goal'}
 
@@ -568,7 +580,7 @@ $('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=J
 $('csv').onclick=()=>{let cols=['date','weight','retaTime','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','energy','appetite','observations'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...entries.map(e=>cols.map(c=>q(e[c])).join(','))].join('\n');download(new Blob([csv],{type:'text/csv'}),'my-reta-journey.csv')}
 
 const AUTO='myRetaJourneyAutoBackupV73';
-const foods='CEREAL,FRUIT,BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,FISH,STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,CHINESE,KFC,MCDONALDS,RICE,VEGES,POTATO,KUMARA,EGGS,TOMATO,ONION,COLE SLAW,SALAD,TAKEAWAY,DESSERT,BREAD,PEANUT BUTTER,HONEY,JAM'.split(',');
+const foods='CEREAL,FRUIT,BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,FISH,STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,CHINESE,KFC,MCDONALDS,RICE,VEGES,POTATO,KUMARA,EGGS,TOMATO,ONION,COLE SLAW,SALAD,TAKEAWAY,DESSERT,BREAD,PEANUT BUTTER,HONEY,JAM,MINCE,RIBS,DICED,SOUVLAKI,KEBAB,TUNA,SARDINES,SATAY,SMALL GOODS,YOGHURT,CAKE,TOAST,ROLL,VEGEMITE'.split(',');
 let activeMeal='breakfast';
 $('recoverLocal').onclick=()=>{try{const x=JSON.parse(localStorage.getItem(AUTO)||'null');if(!x){alert('No local backup yet');return}if(!confirm('Restore the latest local backup?'))return;profile=x.profile;entries=x.entries;deleted=x.deleted||null;localStorage.setItem(PROFILE,JSON.stringify(profile));localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(SUPPS,JSON.stringify(x.supplements||[]));clearDraft();if(x.draft)localStorage.setItem(DRAFT,JSON.stringify(x.draft));profileUI();loadTodayOnOpen();render()}catch(e){alert('Could not restore local backup')}};
 
@@ -581,6 +593,7 @@ foods.forEach(food=>{let b=document.createElement('button');b.type='button';b.cl
 document.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{activeMeal=b.dataset.meal;mealUI()});
 function snapshot(){return {profile,entries,supplements:JSON.parse(localStorage.getItem(SUPPS)||'[]'),draft:readDraft(),deleted,savedAt:new Date().toISOString()}}
 function autoBackup(){if(!profile)return;try{localStorage.setItem(AUTO,JSON.stringify(snapshot()));$('autosaveStatus').textContent='Saved & backed up locally';}catch(e){$('autosaveStatus').textContent='Backup failed — export manually';console.error(e)}}
+$('bpOlder').addEventListener('toggle',()=>{$('bpOlderLabel').textContent=($('bpOlder').open?'Hide':'Show')+' older readings ('+$('bpOlderRows').querySelectorAll('tbody tr').length+')'});
 profileUI();updateTotals();mealUI();render();
 setInterval(ensureCurrentDay,60000);
 

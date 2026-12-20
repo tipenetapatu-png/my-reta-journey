@@ -33,7 +33,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 .bpCard{background:#f7fafb;border:1px solid var(--line);padding:10px;border-radius:10px;text-align:center}
 .bpCard b{display:block;font-size:18px}
 .modalBackdrop{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
-.modal{background:#fff;color:var(--text);max-width:520px;width:100%;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0005}
+.modal{background:#fff;color:var(--text);max-width:520px;width:100%;max-height:85vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0005}
 .modal h2{margin-top:0}
 .badge{display:inline-block;border-radius:999px;padding:5px 9px;background:var(--soft);font-size:12px;font-weight:bold}
 @media(max-width:700px){.bpGrid{grid-template-columns:repeat(3,1fr)}}
@@ -47,7 +47,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 </style>
 </head>
 <body>
-<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 7.3.1</small>
+<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 7.3.2</small>
 <div class="actions" style="margin-top:10px">
 <button id="installApp" class="secondary hidden" type="button">Install App</button>
 <button id="iosInstallHelp" class="installHelp hidden" type="button">Install on iPhone</button>
@@ -71,10 +71,10 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <section id="dashboard" class="card">
 <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h2>Dashboard</h2><div id="welcome" class="profileName"></div></div><button class="secondary" id="editProfile">Edit Profile</button></div>
 <div class="stats">
-<div class="stat"><small>Current Weight</small><b id="dCurrent">—</b></div>
+<div class="stat"><small>Current Weight</small><b id="dCurrent">—</b></div><button type="button" class="stat dashboardStatButton" id="goalWeight"><small>Goal Weight</small><b id="dGoal">—</b></button>
 <button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('change')"><small>Total Change</small><b id="dChange">—</b></button>
 <button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('remaining')"><small>Goal Remaining</small><b id="dRemaining">—</b></button>
-<div class="stat"><small>Last Reta</small><b id="dReta">—</b></div>
+<button type="button" class="stat dashboardStatButton" id="retaHistoryButton"><small>Last Reta</small><b id="dReta">—</b></button><button type="button" class="stat dashboardStatButton" id="waistHistoryButton"><small>Waist</small><b id="dWaist">—</b></button>
 </div>
 <div style="margin-top:10px">
 <div class="badge">Latest Blood Pressure</div>
@@ -88,8 +88,8 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 </section>
 
 <section id="entryCard" class="card">
-<h2 id="formTitle">Daily Entry</h2><form id="form"><input type="hidden" id="editingId">
-<div class="grid"><div><label>Date</label><input id="date" type="date" required></div><div><label>Weight (kg)</label><input id="weight" type="number" step=".01"></div><div><label>Reta Time</label><input id="retaTime" type="time"></div><div><label>Reta Dose (mg)</label><input id="retaDose" type="number" step=".1"></div></div>
+<h2 id="formTitle">Daily Entry</h2><form id="form"><input type="hidden" id="editingId"><input type="hidden" id="retaTime">
+<div class="grid"><div><label>Date</label><input id="date" type="date" required></div><div><label>Weight (kg)</label><input id="weight" type="number" step=".01"></div><div><label for="waist">Waist</label><div style="display:flex;gap:6px"><input id="waist" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Measurement"><select id="waistUnit" aria-label="Waist unit" style="width:85px"><option value="cm">cm</option><option value="in">in</option></select></div><input id="waistCm" type="hidden"></div><div><label>Reta Dose (mg)</label><input id="retaDose" type="number" step=".1"></div></div>
 
 <h3>Blood Pressure</h3>
 <div class="bpGrid">
@@ -138,7 +138,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 </div>
 
 <h3>Meals</h3>
-<div class="actions" id="mealTabs"><button type="button" class="secondary" data-meal="breakfast">BREAKFAST</button><button type="button" class="secondary" data-meal="lunch">LUNCH</button><button type="button" class="secondary" data-meal="tea">TEA</button></div><h3>MENU</h3><div class="taps" id="foodMenu"></div><div class="grid" style="margin-top:12px"><div class="full"><label for="breakfast">Breakfast</label><textarea id="breakfast" placeholder="Select food or type manually"></textarea></div><div class="full"><label for="lunch">Lunch</label><textarea id="lunch" placeholder="Select food or type manually"></textarea></div><div class="full"><label for="tea">Tea</label><textarea id="tea" placeholder="Select food or type manually"></textarea></div></div>
+<div class="actions" id="mealTabs"><button type="button" class="secondary" data-meal="breakfast">BREAKFAST</button><button type="button" class="secondary" data-meal="lunch">LUNCH</button><button type="button" class="secondary" data-meal="tea">TEA</button></div><h3>MENU</h3><div id="foodMenu"></div><div class="grid" style="margin-top:12px"><div class="full"><label for="breakfast">Breakfast</label><textarea id="breakfast" placeholder="Select food or type manually"></textarea></div><div class="full"><label for="lunch">Lunch</label><textarea id="lunch" placeholder="Select food or type manually"></textarea></div><div class="full"><label for="tea">Tea</label><textarea id="tea" placeholder="Select food or type manually"></textarea></div></div>
 <h3>Exercise</h3><div class="grid">
 <div><label>Walk</label>
 <div class="taps">
@@ -206,7 +206,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <script>
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 
-const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='7.3.1';
+const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='7.3.2';
 let entries=JSON.parse(localStorage.getItem(KEY)||'[]'),profile=JSON.parse(localStorage.getItem(PROFILE)||'null'),deleted=null;
 
 function migrateLegacyEntries(){
@@ -260,10 +260,10 @@ $('gymTotal').textContent='Total: '+sum(val('gym'))+' min';
 }
 
 
-function item(){return{id:Number(val('editingId'))||Date.now(),date:val('date'),weight:val('weight'),retaTime:val('retaTime'),retaDose:val('retaDose'),bpSys:val('bpSys'),bpDia:val('bpDia'),bpPul:val('bpPul'),water:val('water'),electrolytes:val('electrolytes'),protein:val('protein'),beverages:val('beverages'),breakfast:val('breakfast'),lunch:val('lunch'),tea:val('tea'),walk:val('walk'),gym:val('gym'),exerciseOther:val('exerciseOther'),magnesium:val('magnesium'),supplementOther:val('supplementOther'),energy:radio('energy'),appetite:radio('appetite'),observations:val('observations')}}
+function item(){return{id:Number(val('editingId'))||Date.now(),date:val('date'),weight:val('weight'),retaTime:val('retaTime'),waistCm:val('waistCm'),retaDose:val('retaDose'),bpSys:val('bpSys'),bpDia:val('bpDia'),bpPul:val('bpPul'),water:val('water'),electrolytes:val('electrolytes'),protein:val('protein'),beverages:val('beverages'),breakfast:val('breakfast'),lunch:val('lunch'),tea:val('tea'),walk:val('walk'),gym:val('gym'),exerciseOther:val('exerciseOther'),magnesium:val('magnesium'),supplementOther:val('supplementOther'),energy:radio('energy'),appetite:radio('appetite'),observations:val('observations')}}
 
 
-const FORM_FIELDS=['weight','retaTime','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','observations'];
+const FORM_FIELDS=['weight','retaTime','waistCm','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','observations'];
 
 function clearFormFields(keepDate=true){
   const d=val('date')||today();
@@ -273,18 +273,21 @@ function clearFormFields(keepDate=true){
   if(keepDate)$('date').value=d;
   $('formTitle').textContent='Daily Entry';
   $('cancelEdit').classList.add('hidden');
+  syncWaist();
   updateTotals();
   mealUI();
 }
 
 function populateForm(e){
   if(!e){clearFormFields(true);return}
+  FORM_FIELDS.forEach(k=>$(k).value='');
   Object.keys(e).forEach(k=>{if($(k))$(k).value=e[k]??''});
   $('editingId').value=e.id;
   setRadio('energy',e.energy||'');
   setRadio('appetite',e.appetite||'');
   $('formTitle').textContent='Daily Entry — '+e.date;
   $('cancelEdit').classList.remove('hidden');
+  syncWaist();
   updateTotals();
   mealUI();
 }
@@ -408,14 +411,14 @@ function restoreDraft(){
     Object.keys(d).forEach(k=>{if($(k))$(k).value=d[k]??''});
     setRadio('energy',d.energy||''); setRadio('appetite',d.appetite||'');
     if(d.id){$('editingId').value=d.id;$('formTitle').textContent='Daily Entry — '+(d.date||'');$('cancelEdit').classList.remove('hidden')}
-    updateTotals();mealUI();
+    syncWaist();updateTotals();mealUI();
     toast('Your autosaved draft was restored');
   }catch(e){}
 }
 $('date').addEventListener('change',()=>{const next=val('date');protectWorkOnExit();localStorage.removeItem('myRetaJourneyHomeMode');loadDateEntry(next)});
 document.querySelectorAll('#form input,#form textarea,#form select').forEach(el=>{
   el.addEventListener('focus',()=>localStorage.removeItem('myRetaJourneyHomeMode'));
-  if(el.id!=='date'){el.addEventListener('input',saveDraft); el.addEventListener('change',saveDraft);}
+  if(!['date','waist','waistUnit','waistCm'].includes(el.id)){el.addEventListener('input',saveDraft); el.addEventListener('change',saveDraft);}
 });
 window.addEventListener('pagehide',protectWorkOnExit);
 window.addEventListener('beforeunload',protectWorkOnExit);
@@ -546,7 +549,7 @@ function renderBPHistory(){
 }
 function dashboard(){if(!profile)return;let asc=[...entries].sort((a,b)=>a.date.localeCompare(b.date)),w=asc.filter(e=>e.weight),cur=w.length?Number(w.at(-1).weight):profile.start;let change=cur!=null&&profile.start!=null?cur-profile.start:null,rem=cur!=null&&profile.goal!=null?cur-profile.goal:null,lastR=[...entries].find(e=>e.retaDose);
 $('dCurrent').textContent=cur!=null?cur.toFixed(2)+' kg':'—';$('dChange').textContent=change!=null?(change>0?'+':'')+change.toFixed(2)+' kg':'—';$('dRemaining').textContent=rem!=null?Math.abs(rem).toFixed(2)+' kg':'—';$('dReta').textContent=lastR?lastR.retaDose+' mg':'—';
-let lastBP=renderBPHistory();
+$('dGoal').textContent=profile.goal!=null?Number(profile.goal).toFixed(2)+' kg':'—';const latestWaist=metricRows('waistCm')[0];$('dWaist').textContent=latestWaist?waistText(latestWaist.waistCm):'—';let lastBP=renderBPHistory();
 $('dSys').textContent=lastBP&&lastBP.bpSys?lastBP.bpSys:'—';$('dDia').textContent=lastBP&&lastBP.bpDia?lastBP.bpDia:'—';$('dPul').textContent=lastBP&&lastBP.bpPul?lastBP.bpPul:'—';
 let pct=0;if(profile.start!=null&&profile.goal!=null&&cur!=null&&profile.start!==profile.goal)pct=Math.max(0,Math.min(100,((profile.start-cur)/(profile.start-profile.goal))*100));$('goalBar').style.width=pct+'%';$('goalText').textContent=Math.round(pct)+'% toward goal'}
 
@@ -572,15 +575,15 @@ function drawChart(a=entries){let c=$('chart'),ctx=c.getContext('2d'),d=[...a].f
 let showAll=false; $('showAllHistory').onclick=()=>{showAll=!showAll;render()};
 function filtered(){let a=[...entries],f=val('filter'),q=val('search').toLowerCase();if(f!=='all')a=range(Number(f));if(q)a=a.filter(e=>Object.values(e).join(' ').toLowerCase().includes(q));return a}
 $('filter').onchange=render;$('search').oninput=render;$('toggleHistory').onclick=()=>{$('historyWrap').classList.toggle('hidden');$('toggleHistory').textContent=$('historyWrap').classList.contains('hidden')?'Expand':'Collapse'}
-function render(){dashboard();let all=filtered().sort((a,b)=>b.date.localeCompare(a.date)),a=showAll?all:all.slice(0,5);$('showAllHistory').textContent=showAll?'SHOW LESS':'SHOW ALL HISTORY';$('showAllHistory').classList.toggle('hidden',all.length<=5);$('historyCount').textContent=`Showing ${a.length} of ${all.length} matching entries`;let h=$('history');h.innerHTML=a.length?a.map(e=>`<div class="entry" id="en${e.id}"><div class="entryHead" onclick="document.getElementById('en${e.id}').classList.toggle('open')"><strong>${esc(e.date)} | ${e.weight?esc(e.weight)+' kg':'No weight'} | ${e.retaDose?'Reta '+esc(e.retaDose)+' mg':'No Reta'}</strong><span>▼</span></div><div class="entryBody"><div class="entryGrid"><div class="section">Blood Pressure</div><div>SYS: ${esc(e.bpSys)||'—'}</div><div>DIA: ${esc(e.bpDia)||'—'}</div><div>PUL: ${esc(e.bpPul)||'—'}</div><div class="section">Fluids</div><div>Water: ${esc(e.water)||'—'}</div><div>Electrolytes: ${esc(e.electrolytes)||'—'}</div><div>Protein: ${esc(e.protein)||'—'}</div><div>Beverages: ${esc(e.beverages)||'—'}</div><div class="section">Meals</div><div>Breakfast: ${esc(e.breakfast)||'—'}</div><div>Lunch: ${esc(e.lunch)||'—'}</div><div>Tea: ${esc(e.tea)||'—'}</div><div class="section">Exercise & Supplements</div><div>Walk: ${esc(e.walk)||'—'}</div><div>Gym: ${esc(e.gym)||'—'}</div><div>Magnesium: ${esc(e.magnesium)||'—'}</div><div>Other supplement: ${esc(e.supplementOther)||'—'}</div><div class="section">Notes</div><div>Energy: ${esc(e.energy)||'—'}</div><div>Appetite: ${esc(e.appetite)||'—'}</div><div>Observations: ${esc(e.observations)||'—'}</div></div><div class="actions"><button class="secondary" onclick="editEntry(${e.id})">EDIT</button><button class="danger" onclick="delEntry(${e.id})">DELETE</button></div></div></div>`).join(''):'<p class="muted">No entries found.</p>';drawChart(entries);$('backupStatus').textContent='Last backup: '+(localStorage.getItem(BACKUP)||'Never')}
+function render(){dashboard();let all=filtered().sort((a,b)=>b.date.localeCompare(a.date)),a=showAll?all:all.slice(0,5);$('showAllHistory').textContent=showAll?'SHOW LESS':'SHOW ALL HISTORY';$('showAllHistory').classList.toggle('hidden',all.length<=5);$('historyCount').textContent=`Showing ${a.length} of ${all.length} matching entries`;let h=$('history');h.innerHTML=a.length?a.map(e=>`<div class="entry" id="en${e.id}"><div class="entryHead" onclick="document.getElementById('en${e.id}').classList.toggle('open')"><strong>${esc(e.date)} | ${e.weight?esc(e.weight)+' kg':'No weight'} | ${e.retaDose?'Reta '+esc(e.retaDose)+' mg':'No Reta'}</strong><span>▼</span></div><div class="entryBody"><div class="entryGrid"><div class="section">Measurements</div><div>Waist: ${e.waistCm?esc(waistText(e.waistCm)):"—"}</div><div class="section">Blood Pressure</div><div>SYS: ${esc(e.bpSys)||'—'}</div><div>DIA: ${esc(e.bpDia)||'—'}</div><div>PUL: ${esc(e.bpPul)||'—'}</div><div class="section">Fluids</div><div>Water: ${esc(e.water)||'—'}</div><div>Electrolytes: ${esc(e.electrolytes)||'—'}</div><div>Protein: ${esc(e.protein)||'—'}</div><div>Beverages: ${esc(e.beverages)||'—'}</div><div class="section">Meals</div><div>Breakfast: ${esc(e.breakfast)||'—'}</div><div>Lunch: ${esc(e.lunch)||'—'}</div><div>Tea: ${esc(e.tea)||'—'}</div><div class="section">Exercise & Supplements</div><div>Walk: ${esc(e.walk)||'—'}</div><div>Gym: ${esc(e.gym)||'—'}</div><div>Magnesium: ${esc(e.magnesium)||'—'}</div><div>Other supplement: ${esc(e.supplementOther)||'—'}</div><div class="section">Notes</div><div>Energy: ${esc(e.energy)||'—'}</div><div>Appetite: ${esc(e.appetite)||'—'}</div><div>Observations: ${esc(e.observations)||'—'}</div></div><div class="actions"><button class="secondary" onclick="editEntry(${e.id})">EDIT</button><button class="danger" onclick="delEntry(${e.id})">DELETE</button></div></div></div>`).join(''):'<p class="muted">No entries found.</p>';drawChart(entries);$('backupStatus').textContent='Last backup: '+(localStorage.getItem(BACKUP)||'Never')}
 
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('backup').onclick=()=>{protectWorkOnExit();download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),'my-reta-journey-backup.json');let d=new Date().toLocaleString();localStorage.setItem(BACKUP,d);render()}
 $('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(confirm('Replace current profile and data with this backup?')){profile=x.profile||profile;entries=x.entries||[];localStorage.setItem(PROFILE,JSON.stringify(profile));localStorage.setItem(KEY,JSON.stringify(entries));if(x.supplements)localStorage.setItem(SUPPS,JSON.stringify(x.supplements));clearDraft();if(x.draft)localStorage.setItem(DRAFT,JSON.stringify(x.draft));profileUI();loadTodayOnOpen();autoBackup();render()}}catch{alert('Could not read backup.')}e.target.value=''}
-$('csv').onclick=()=>{let cols=['date','weight','retaTime','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','energy','appetite','observations'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...entries.map(e=>cols.map(c=>q(e[c])).join(','))].join('\n');download(new Blob([csv],{type:'text/csv'}),'my-reta-journey.csv')}
+$('csv').onclick=()=>{let cols=['date','weight','retaTime','waistCm','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','energy','appetite','observations'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...entries.map(e=>cols.map(c=>q(e[c])).join(','))].join('\n');download(new Blob([csv],{type:'text/csv'}),'my-reta-journey.csv')}
 
 const AUTO='myRetaJourneyAutoBackupV73';
-const foods='CEREAL,FRUIT,BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,FISH,STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,CHINESE,KFC,MCDONALDS,RICE,VEGES,POTATO,KUMARA,EGGS,TOMATO,ONION,COLE SLAW,SALAD,TAKEAWAY,DESSERT,BREAD,PEANUT BUTTER,HONEY,JAM,MINCE,RIBS,DICED,SOUVLAKI,KEBAB,TUNA,SARDINES,SATAY,SMALL GOODS,YOGHURT,CAKE,TOAST,ROLL,VEGEMITE'.split(',');
+const foodGroups={"Meats & poultry": "BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,MINCE,RIBS,DICED,SMALL GOODS", "Fish & seafood": "FISH,TUNA,SARDINES", "Eggs & dairy": "EGGS,YOGHURT", "Fruit, vegetables & salads": "FRUIT,VEGES,POTATO,KUMARA,TOMATO,ONION,COLE SLAW,SALAD", "Grains & bread": "CEREAL,RICE,BREAD,TOAST,ROLL", "Prepared meals": "STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,SOUVLAKI,KEBAB,SATAY", "Takeaway": "CHINESE,KFC,MCDONALDS,TAKEAWAY", "Desserts": "DESSERT,CAKE", "Spreads": "PEANUT BUTTER,HONEY,JAM,VEGEMITE"};
 let activeMeal='breakfast';
 $('recoverLocal').onclick=()=>{try{const x=JSON.parse(localStorage.getItem(AUTO)||'null');if(!x){alert('No local backup yet');return}if(!confirm('Restore the latest local backup?'))return;profile=x.profile;entries=x.entries;deleted=x.deleted||null;localStorage.setItem(PROFILE,JSON.stringify(profile));localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(SUPPS,JSON.stringify(x.supplements||[]));clearDraft();if(x.draft)localStorage.setItem(DRAFT,JSON.stringify(x.draft));profileUI();loadTodayOnOpen();render()}catch(e){alert('Could not restore local backup')}};
 
@@ -589,11 +592,23 @@ function mealUI(){
  const chosen=val(activeMeal).split(',').map(x=>x.trim().toUpperCase());
  document.querySelectorAll('[data-food]').forEach(b=>{let on=chosen.includes(b.dataset.food);b.classList.toggle('foodSelected',on);b.setAttribute('aria-pressed',on)});
 }
-foods.forEach(food=>{let b=document.createElement('button');b.type='button';b.className='tap';b.dataset.food=food;b.textContent=food;b.onclick=()=>{let a=val(activeMeal).split(',').map(x=>x.trim()).filter(Boolean);if(a.some(x=>x.toUpperCase()===food))a=a.filter(x=>x.toUpperCase()!==food);else a.push(food);$(activeMeal).value=a.join(', ');mealUI();saveDraft()};$('foodMenu').appendChild(b)});
+Object.entries(foodGroups).forEach(([name,list])=>{const heading=document.createElement('h3');heading.textContent=name;$('foodMenu').appendChild(heading);const group=document.createElement('div');group.className='taps';$('foodMenu').appendChild(group);list.split(',').forEach(food=>{let b=document.createElement('button');b.type='button';b.className='tap';b.dataset.food=food;b.textContent=food;b.onclick=()=>{let a=val(activeMeal).split(',').map(x=>x.trim()).filter(Boolean);if(a.some(x=>x.toUpperCase()===food))a=a.filter(x=>x.toUpperCase()!==food);else a.push(food);$(activeMeal).value=a.join(', ');mealUI();saveDraft()};group.appendChild(b)});});
 document.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{activeMeal=b.dataset.meal;mealUI()});
 function snapshot(){return {profile,entries,supplements:JSON.parse(localStorage.getItem(SUPPS)||'[]'),draft:readDraft(),deleted,savedAt:new Date().toISOString()}}
 function autoBackup(){if(!profile)return;try{localStorage.setItem(AUTO,JSON.stringify(snapshot()));$('autosaveStatus').textContent='Saved & backed up locally';}catch(e){$('autosaveStatus').textContent='Backup failed — export manually';console.error(e)}}
 $('bpOlder').addEventListener('toggle',()=>{$('bpOlderLabel').textContent=($('bpOlder').open?'Hide':'Show')+' older readings ('+$('bpOlderRows').querySelectorAll('tbody tr').length+')'});
+
+function syncWaist(){const cm=Number(val('waistCm'));$('waist').value=cm>0?Number((cm/($('waistUnit').value==='in'?2.54:1)).toFixed(4)):'';}
+function waistText(cm){return Number(Number(cm).toFixed(2))+' cm / '+Number((Number(cm)/2.54).toFixed(2))+' in';}
+function metricRows(key){return entries.filter(e=>Number(e[key])>0).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));}
+function metricHistory(key,title,limit,format){const rows=metricRows(key);const table=a=>'<table class="bpHistoryTable"><thead><tr><th>Date</th><th>'+title+'</th></tr></thead><tbody>'+a.map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(format(e[key]))+'</td></tr>').join('')+'</tbody></table>';showModal(title+' History',rows.length?table(rows.slice(0,limit))+(rows.length>limit?'<details class="bpOlder"><summary>Show older readings ('+(rows.length-limit)+')</summary>'+table(rows.slice(limit))+'</details>':''):'<p>No readings recorded yet.</p>');}
+$('waistUnit').value=localStorage.getItem('myRetaWaistUnit')==='in'?'in':'cm';
+$('waistUnit').onchange=()=>{localStorage.setItem('myRetaWaistUnit',val('waistUnit'));syncWaist();};
+$('waist').oninput=()=>{const n=Number(val('waist'));$('waistCm').value=n>0?String(n*(val('waistUnit')==='in'?2.54:1)):'';saveDraft();};
+$('goalWeight').onclick=()=> $('editProfile').click();
+$('waistHistoryButton').onclick=()=>metricHistory('waistCm','Waist',3,waistText);
+$('retaHistoryButton').onclick=()=>metricHistory('retaDose','Last Reta',2,v=>v+' mg');
+
 profileUI();updateTotals();mealUI();render();
 setInterval(ensureCurrentDay,60000);
 

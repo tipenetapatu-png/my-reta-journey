@@ -47,7 +47,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 </style>
 </head>
 <body>
-<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 7.3.3</small>
+<header><h1>My Reta Journey</h1><p id="headerSub">Your personal progress tracker</p><small>Version 8.0</small>
 <div class="actions" style="margin-top:10px">
 <button id="installApp" class="secondary hidden" type="button">Install App</button>
 <button id="iosInstallHelp" class="installHelp hidden" type="button">Install on iPhone</button>
@@ -74,7 +74,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <div class="stat"><small>Current Weight</small><b id="dCurrent">—</b></div><button type="button" class="stat dashboardStatButton" id="goalWeight"><small>Goal Weight</small><b id="dGoal">—</b></button>
 <button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('change')"><small>Total Change</small><b id="dChange">—</b></button>
 <button type="button" class="stat dashboardStatButton" onclick="showDashboardMetric('remaining')"><small>Goal Remaining</small><b id="dRemaining">—</b></button>
-<button type="button" class="stat dashboardStatButton" id="retaHistoryButton"><small>Last Reta</small><b id="dReta">—</b></button><button type="button" class="stat dashboardStatButton" id="waistHistoryButton"><small>Waist</small><b id="dWaist">—</b></button>
+<div class="stat"><label for="dashboardPeptide">Last Peptide</label><select id="dashboardPeptide"><option value="RETA">RETA</option><option value="MOTS-C">MOTS-C</option><option value="TESAMORELIN">TESAMORELIN</option><option value="GLOW">GLOW</option><option value="CJC-1295">CJC-1295</option><option value="IPAMORELIN">IPAMORELIN</option><option value="BPC-157">BPC-157</option><option value="MELANOTAN 11">MELANOTAN 11</option><option value="SS-51">SS-51</option><option value="OTHER">OTHER</option></select><input id="dashboardOther" class="hidden" placeholder="Other peptide name" aria-label="Other peptide name"><button type="button" class="secondary" id="retaHistoryButton"><b id="dReta">—</b> · History</button></div><button type="button" class="stat dashboardStatButton" id="waistHistoryButton"><small>Waist</small><b id="dWaist">—</b></button>
 </div>
 <div style="margin-top:10px">
 <div class="badge">Latest Blood Pressure</div>
@@ -82,14 +82,14 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <div class="bpCard"><small>SYS</small><b id="dSys">—</b></div>
 <div class="bpCard"><small>DIA</small><b id="dDia">—</b></div>
 <div class="bpCard"><small>PUL</small><b id="dPul">—</b></div>
-</div><p class="muted" id="bpLatestDate"></p><h3>Blood Pressure History</h3><button type="button" class="secondary" id="bpToggle" aria-expanded="false" aria-controls="bpHistoryPanel">SHOW</button><div id="bpHistoryPanel" hidden style="display:none"><div id="bpRecent"></div><details class="bpOlder" id="bpOlder" hidden><summary id="bpOlderLabel">Show older readings</summary><div id="bpOlderRows"></div></details></div></div>
+</div><p class="muted" id="bpLatestDate"></p><h3>Blood Pressure History</h3><button type="button" class="secondary" id="bpToggle" aria-expanded="false" aria-controls="bpHistoryPanel">SHOW</button><div id="bpHistoryPanel" class="hidden"><div id="bpRecent"></div><details class="bpOlder" id="bpOlder" hidden><summary id="bpOlderLabel">Show older readings</summary><div id="bpOlderRows"></div></details></div></div>
 <div style="margin-top:12px"><small>Goal progress</small><div class="bar"><div id="goalBar" style="width:0%"></div></div><div id="goalText" class="muted"></div></div>
 <div class="actions"><button class="primary" onclick="scrollToForm()">NEW ENTRY</button><button class="secondary" onclick="showProgress(7,'Weekly')">WEEKLY PROGRESS</button><button class="secondary" onclick="showProgress(30,'Monthly')">MONTHLY PROGRESS</button><button class="secondary" onclick="document.getElementById('historyCard').scrollIntoView({behavior:'smooth'})">HISTORY</button></div>
 </section>
 
 <section id="entryCard" class="card">
 <h2 id="formTitle">Daily Entry</h2><form id="form"><input type="hidden" id="editingId"><input type="hidden" id="retaTime">
-<div class="grid"><div><label>Date</label><input id="date" type="date" required></div><div><label>Weight (kg)</label><input id="weight" type="number" step=".01"></div><div><label for="waist">Waist</label><div style="display:flex;gap:6px"><input id="waist" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Measurement"><select id="waistUnit" aria-label="Waist unit" style="width:85px"><option value="cm">cm</option><option value="in">in</option></select></div><input id="waistCm" type="hidden"></div><div><label>Reta Dose (mg)</label><input id="retaDose" type="number" step=".1"></div></div>
+<div class="grid"><div><label>Date</label><input id="date" type="date" required></div><div><label>Weight (kg)</label><input id="weight" type="number" step=".01"></div><div><label for="waist">Waist</label><div style="display:flex;gap:6px"><input id="waist" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Measurement"><select id="waistUnit" aria-label="Waist unit" style="width:85px"><option value="cm">cm</option><option value="in">in</option></select></div><input id="waistCm" type="hidden"></div><div><label for="peptideType">Peptide Dose</label><select id="peptideType"><option value="">Select peptide</option><option value="RETA">RETA</option><option value="MOTS-C">MOTS-C</option><option value="TESAMORELIN">TESAMORELIN</option><option value="GLOW">GLOW</option><option value="CJC-1295">CJC-1295</option><option value="IPAMORELIN">IPAMORELIN</option><option value="BPC-157">BPC-157</option><option value="MELANOTAN 11">MELANOTAN 11</option><option value="SS-51">SS-51</option><option value="OTHER">OTHER</option></select><input id="peptideOther" class="hidden" placeholder="Other peptide name" aria-label="Other peptide name"><label for="retaDose">Dosage (mg)</label><input id="retaDose" type="number" step=".1"></div></div>
 
 <h3>Blood Pressure</h3>
 <div class="bpGrid">
@@ -127,8 +127,6 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <div class="taps">
 <button type="button" class="categoryTap" data-target="beverages" data-v="Coffee">Coffee</button>
 <button type="button" class="categoryTap" data-target="beverages" data-v="Tea">Tea</button>
-<button type="button" class="categoryTap" data-target="beverages" data-v="Soup">Soup</button>
-<button type="button" class="categoryTap" data-target="beverages" data-v="Noodles">Noodles</button>
 <button type="button" class="categoryTap" data-target="beverages" data-v="Juice">Juice</button>
 <button type="button" class="categoryTap" data-target="beverages" data-v="Fizzy">Fizzy</button>
 <button type="button" class="secondary undo" data-target="beverages">Undo</button>
@@ -191,7 +189,7 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 <button class="secondary" type="button" id="clearForm">Clear</button>
 <button class="secondary hidden" type="button" id="cancelEdit">Cancel Edit</button>
 </div>
-<div class="muted">Your entry is saved as a draft while you type and committed to History when you leave the app. Choose Backup Location to save an independent file. Use Save &amp; Exit before closing for a confirmed file save.</div>
+<div class="muted">Your entry is saved as a draft while you type and committed to History when you leave the app. Choose a backup file in Documents or Files to enable automatic external saving where supported. Otherwise use Backup My Data to export manually.</div>
 </form>
 </section>
 
@@ -199,14 +197,14 @@ canvas{width:100%;max-height:300px;border:1px solid var(--line);border-radius:10
 
 <section id="historyCard" class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>History</h2><button class="secondary" id="toggleHistory">Collapse</button></div>
 <div id="historyWrap"><div class="grid"><div><label>Date range</label><select id="filter"><option value="all">All</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div><div><label>Search</label><input id="search" placeholder="Search meals, notes, supplements..."></div></div><div id="history"></div><button class="secondary" id="showAllHistory" type="button">SHOW ALL HISTORY</button><p class="muted" id="historyCount"></p>
-<div class="actions"><button class="secondary" id="csv">Export CSV</button><button class="secondary" id="recoverLocal">Restore Local Backup</button><button class="secondary" id="backup">Backup My Data</button><button class="secondary" id="backupLocation">Choose Backup Location</button><button class="secondary" id="saveExit">Save &amp; Exit</button><div class="muted" id="externalStatus" role="status">External backup not connected</div><label class="fakebtn secondary">Restore Backup<input id="restore" type="file" accept=".json" hidden></label><button class="secondary" id="restoreDeleted">Restore Last Deleted</button><button class="danger" id="deleteAll">Delete All</button></div>
-<div class="muted" id="backupStatus">Last backup: Never</div></div></section>
+<div class="actions"><button class="secondary" id="csv">Export CSV</button><button class="secondary" id="recoverLocal">Restore Local Backup</button><button class="secondary" id="backup">Backup My Data</button><label class="fakebtn secondary">Restore Backup<input id="restore" type="file" accept=".json" hidden></label><button class="secondary" id="restoreDeleted">Restore Last Deleted</button><button class="danger" id="deleteAll">Delete All</button></div>
+<div class="actions"><button class="secondary" id="chooseExternal">Choose Backup File / Folder</button><button class="secondary" id="writeExternal">Save External Backup Now</button></div><div class="muted" id="externalStatus" role="status">External backup not configured.</div><div class="muted" id="backupStatus">Last backup: Never</div></div></section>
 </main><div id="toast"></div>
 
 <script>
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 
-const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='7.3.3';
+const KEY='myRetaJourneyV6',PROFILE='myRetaJourneyProfileV6',BACKUP='myRetaJourneyLastBackup',SUPPS='myRetaJourneySuppButtons',DRAFT='myRetaJourneyDraftV71',APP_VERSION='8.0';
 let entries=JSON.parse(localStorage.getItem(KEY)||'[]'),profile=JSON.parse(localStorage.getItem(PROFILE)||'null'),deleted=null;
 
 function migrateLegacyEntries(){
@@ -260,10 +258,10 @@ $('gymTotal').textContent='Total: '+sum(val('gym'))+' min';
 }
 
 
-function item(){return{id:Number(val('editingId'))||Date.now(),date:val('date'),weight:val('weight'),retaTime:val('retaTime'),waistCm:val('waistCm'),retaDose:val('retaDose'),bpSys:val('bpSys'),bpDia:val('bpDia'),bpPul:val('bpPul'),water:val('water'),electrolytes:val('electrolytes'),protein:val('protein'),beverages:val('beverages'),breakfast:val('breakfast'),lunch:val('lunch'),tea:val('tea'),walk:val('walk'),gym:val('gym'),exerciseOther:val('exerciseOther'),magnesium:val('magnesium'),supplementOther:val('supplementOther'),energy:radio('energy'),appetite:radio('appetite'),observations:val('observations')}}
+function item(){return{id:Number(val('editingId'))||Date.now(),date:val('date'),weight:val('weight'),retaTime:val('retaTime'),waistCm:val('waistCm'),retaDose:val('retaDose'),peptideType:val('retaDose')?(val('peptideType')||'RETA'):'',peptideOther:val('retaDose')&&val('peptideType')==='OTHER'?val('peptideOther'):'',bpSys:val('bpSys'),bpDia:val('bpDia'),bpPul:val('bpPul'),water:val('water'),electrolytes:val('electrolytes'),protein:val('protein'),beverages:val('beverages'),breakfast:val('breakfast'),lunch:val('lunch'),tea:val('tea'),walk:val('walk'),gym:val('gym'),exerciseOther:val('exerciseOther'),magnesium:val('magnesium'),supplementOther:val('supplementOther'),energy:radio('energy'),appetite:radio('appetite'),observations:val('observations')}}
 
 
-const FORM_FIELDS=['weight','retaTime','waistCm','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','observations'];
+const FORM_FIELDS=['weight','retaTime','waistCm','retaDose','peptideType','peptideOther','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','observations'];
 
 function clearFormFields(keepDate=true){
   const d=val('date')||today();
@@ -273,11 +271,13 @@ function clearFormFields(keepDate=true){
   if(keepDate)$('date').value=d;
   $('formTitle').textContent='Daily Entry';
   $('cancelEdit').classList.add('hidden');
+  syncPeptideForm();
   syncWaist();
   updateTotals();
   mealUI();
 }
 
+function syncPeptideForm(){if(val('retaDose')&&!val('peptideType'))$('peptideType').value='RETA';$('peptideOther').classList.toggle('hidden',val('peptideType')!=='OTHER');}
 function populateForm(e){
   if(!e){clearFormFields(true);return}
   FORM_FIELDS.forEach(k=>$(k).value='');
@@ -287,6 +287,7 @@ function populateForm(e){
   setRadio('appetite',e.appetite||'');
   $('formTitle').textContent='Daily Entry — '+e.date;
   $('cancelEdit').classList.remove('hidden');
+  syncPeptideForm();
   syncWaist();
   updateTotals();
   mealUI();
@@ -411,7 +412,8 @@ function restoreDraft(){
     Object.keys(d).forEach(k=>{if($(k))$(k).value=d[k]??''});
     setRadio('energy',d.energy||''); setRadio('appetite',d.appetite||'');
     if(d.id){$('editingId').value=d.id;$('formTitle').textContent='Daily Entry — '+(d.date||'');$('cancelEdit').classList.remove('hidden')}
-    syncWaist();updateTotals();mealUI();
+    syncPeptideForm();
+  syncWaist();updateTotals();mealUI();
     toast('Your autosaved draft was restored');
   }catch(e){}
 }
@@ -475,7 +477,7 @@ $('clearForm').onclick=()=>{
 
 $('cancelEdit').onclick=()=>{
   clearDraft();
-  loadDateEntry(today());
+  loadDateEntry(today());autoBackup();
 };
 
 window.editEntry=id=>{
@@ -547,7 +549,7 @@ function renderBPHistory(){
  $('bpOlderRows').innerHTML=readings.length>5?table(readings.slice(5)):'';
  return readings[0];
 }
-function dashboard(){if(!profile)return;let asc=[...entries].sort((a,b)=>a.date.localeCompare(b.date)),w=asc.filter(e=>e.weight),cur=w.length?Number(w.at(-1).weight):profile.start;let change=cur!=null&&profile.start!=null?cur-profile.start:null,rem=cur!=null&&profile.goal!=null?cur-profile.goal:null,lastR=[...entries].find(e=>e.retaDose);
+function dashboard(){if(!profile)return;let asc=[...entries].sort((a,b)=>a.date.localeCompare(b.date)),w=asc.filter(e=>e.weight),cur=w.length?Number(w.at(-1).weight):profile.start;let change=cur!=null&&profile.start!=null?cur-profile.start:null,rem=cur!=null&&profile.goal!=null?cur-profile.goal:null,lastR=peptideRows()[0];
 $('dCurrent').textContent=cur!=null?cur.toFixed(2)+' kg':'—';$('dChange').textContent=change!=null?(change>0?'+':'')+change.toFixed(2)+' kg':'—';$('dRemaining').textContent=rem!=null?Math.abs(rem).toFixed(2)+' kg':'—';$('dReta').textContent=lastR?lastR.retaDose+' mg':'—';
 $('dGoal').textContent=profile.goal!=null?Number(profile.goal).toFixed(2)+' kg':'—';const latestWaist=metricRows('waistCm')[0];$('dWaist').textContent=latestWaist?waistText(latestWaist.waistCm):'—';let lastBP=renderBPHistory();
 $('dSys').textContent=lastBP&&lastBP.bpSys?lastBP.bpSys:'—';$('dDia').textContent=lastBP&&lastBP.bpDia?lastBP.bpDia:'—';$('dPul').textContent=lastBP&&lastBP.bpPul?lastBP.bpPul:'—';
@@ -569,21 +571,21 @@ function range(n){let c=new Date();c.setDate(c.getDate()-n+1);c.setHours(0,0,0,0
 window.showProgress=(n,label)=>{let a=range(n).sort((x,y)=>x.date.localeCompare(y.date)),w=a.filter(e=>e.weight).map(e=>Number(e.weight)),chg=w.length>1?w.at(-1)-w[0]:null,days=a.length||1;
 let energy={Good:0,Low:0,High:0},app={Reduced:0,Normal:0};a.forEach(e=>{if(energy[e.energy]!=null)energy[e.energy]++;if(app[e.appetite]!=null)app[e.appetite]++});
 let bp=a.filter(e=>e.bpSys&&e.bpDia);let avgSys=bp.length?Math.round(bp.reduce((s,e)=>s+Number(e.bpSys),0)/bp.length):null,avgDia=bp.length?Math.round(bp.reduce((s,e)=>s+Number(e.bpDia),0)/bp.length):null,avgPul=bp.filter(e=>e.bpPul).length?Math.round(bp.filter(e=>e.bpPul).reduce((s,e)=>s+Number(e.bpPul),0)/bp.filter(e=>e.bpPul).length):null;
-$('progress').innerHTML=`<h3>${label} Progress</h3><div class="stats"><div class="stat"><small>Weight Change</small><b>${chg==null?'—':(chg>0?'+':'')+chg.toFixed(2)+' kg'}</b></div><div class="stat"><small>Avg Water / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.water),0)/days)} ml</b></div><div class="stat"><small>Avg Protein / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.protein),0)/days)} g</b></div><div class="stat"><small>Walk Total</small><b>${a.reduce((s,e)=>s+sum(e.walk),0)} min</b></div></div><p class="muted"><strong>Blood pressure average:</strong> ${avgSys??'—'}/${avgDia??'—'} &nbsp; Pulse ${avgPul??'—'} &nbsp; | &nbsp; Gym ${a.reduce((s,e)=>s+sum(e.gym),0)} min<br>Reta doses: ${a.filter(e=>e.retaDose).length} &nbsp; | &nbsp; Energy — Good ${energy.Good}, Low ${energy.Low}, High ${energy.High} &nbsp; | &nbsp; Appetite — Reduced ${app.Reduced}, Normal ${app.Normal}</p>`;drawChart(a);$('progress').scrollIntoView({behavior:'smooth',block:'start'});}
+$('progress').innerHTML=`<h3>${label} Progress</h3><div class="stats"><div class="stat"><small>Weight Change</small><b>${chg==null?'—':(chg>0?'+':'')+chg.toFixed(2)+' kg'}</b></div><div class="stat"><small>Avg Water / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.water),0)/days)} ml</b></div><div class="stat"><small>Avg Protein / Entry</small><b>${Math.round(a.reduce((s,e)=>s+sum(e.protein),0)/days)} g</b></div><div class="stat"><small>Walk Total</small><b>${a.reduce((s,e)=>s+sum(e.walk),0)} min</b></div></div><p class="muted"><strong>Blood pressure average:</strong> ${avgSys??'—'}/${avgDia??'—'} &nbsp; Pulse ${avgPul??'—'} &nbsp; | &nbsp; Gym ${a.reduce((s,e)=>s+sum(e.gym),0)} min<br>Peptide doses: ${a.filter(e=>e.retaDose).length} &nbsp; | &nbsp; Energy — Good ${energy.Good}, Low ${energy.Low}, High ${energy.High} &nbsp; | &nbsp; Appetite — Reduced ${app.Reduced}, Normal ${app.Normal}</p>`;drawChart(a);$('progress').scrollIntoView({behavior:'smooth',block:'start'});}
 function drawChart(a=entries){let c=$('chart'),ctx=c.getContext('2d'),d=[...a].filter(e=>e.weight).sort((x,y)=>x.date.localeCompare(y.date));ctx.clearRect(0,0,c.width,c.height);if(d.length<1){ctx.fillText('Add weight entries to display your graph.',30,40);return}let ys=d.map(e=>Number(e.weight)),min=Math.min(...ys)-1,max=Math.max(...ys)+1,pad=40;ctx.beginPath();d.forEach((e,i)=>{let x=pad+(i*(c.width-2*pad)/Math.max(1,d.length-1)),y=c.height-pad-((Number(e.weight)-min)/(max-min))*(c.height-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillText(max.toFixed(1)+' kg',5,pad);ctx.fillText(min.toFixed(1)+' kg',5,c.height-pad)}
 
 let showAll=false; $('showAllHistory').onclick=()=>{showAll=!showAll;render()};
 function filtered(){let a=[...entries],f=val('filter'),q=val('search').toLowerCase();if(f!=='all')a=range(Number(f));if(q)a=a.filter(e=>Object.values(e).join(' ').toLowerCase().includes(q));return a}
 $('filter').onchange=render;$('search').oninput=render;$('toggleHistory').onclick=()=>{$('historyWrap').classList.toggle('hidden');$('toggleHistory').textContent=$('historyWrap').classList.contains('hidden')?'Expand':'Collapse'}
-function render(){dashboard();let all=filtered().sort((a,b)=>b.date.localeCompare(a.date)),a=showAll?all:all.slice(0,5);$('showAllHistory').textContent=showAll?'SHOW LESS':'SHOW ALL HISTORY';$('showAllHistory').classList.toggle('hidden',all.length<=5);$('historyCount').textContent=`Showing ${a.length} of ${all.length} matching entries`;let h=$('history');h.innerHTML=a.length?a.map(e=>`<div class="entry" id="en${e.id}"><div class="entryHead" onclick="document.getElementById('en${e.id}').classList.toggle('open')"><strong>${esc(e.date)} | ${e.weight?esc(e.weight)+' kg':'No weight'} | ${e.retaDose?'Reta '+esc(e.retaDose)+' mg':'No Reta'}</strong><span>▼</span></div><div class="entryBody"><div class="entryGrid"><div class="section">Measurements</div><div>Waist: ${e.waistCm?esc(waistText(e.waistCm)):"—"}</div><div class="section">Blood Pressure</div><div>SYS: ${esc(e.bpSys)||'—'}</div><div>DIA: ${esc(e.bpDia)||'—'}</div><div>PUL: ${esc(e.bpPul)||'—'}</div><div class="section">Fluids</div><div>Water: ${esc(e.water)||'—'}</div><div>Electrolytes: ${esc(e.electrolytes)||'—'}</div><div>Protein: ${esc(e.protein)||'—'}</div><div>Beverages: ${esc(e.beverages)||'—'}</div><div class="section">Meals</div><div>Breakfast: ${esc(e.breakfast)||'—'}</div><div>Lunch: ${esc(e.lunch)||'—'}</div><div>Tea: ${esc(e.tea)||'—'}</div><div class="section">Exercise & Supplements</div><div>Walk: ${esc(e.walk)||'—'}</div><div>Gym: ${esc(e.gym)||'—'}</div><div>Magnesium: ${esc(e.magnesium)||'—'}</div><div>Other supplement: ${esc(e.supplementOther)||'—'}</div><div class="section">Notes</div><div>Energy: ${esc(e.energy)||'—'}</div><div>Appetite: ${esc(e.appetite)||'—'}</div><div>Observations: ${esc(e.observations)||'—'}</div></div><div class="actions"><button class="secondary" onclick="editEntry(${e.id})">EDIT</button><button class="danger" onclick="delEntry(${e.id})">DELETE</button></div></div></div>`).join(''):'<p class="muted">No entries found.</p>';drawChart(entries);$('backupStatus').textContent='Last backup: '+(localStorage.getItem(BACKUP)||'Never')}
+function render(){dashboard();let all=filtered().sort((a,b)=>b.date.localeCompare(a.date)),a=showAll?all:all.slice(0,5);$('showAllHistory').textContent=showAll?'SHOW LESS':'SHOW ALL HISTORY';$('showAllHistory').classList.toggle('hidden',all.length<=5);$('historyCount').textContent=`Showing ${a.length} of ${all.length} matching entries`;let h=$('history');h.innerHTML=a.length?a.map(e=>`<div class="entry" id="en${e.id}"><div class="entryHead" onclick="document.getElementById('en${e.id}').classList.toggle('open')"><strong>${esc(e.date)} | ${e.weight?esc(e.weight)+' kg':'No weight'} | ${e.retaDose?esc(peptideName(e))+' '+esc(e.retaDose)+' mg':'No peptide'}</strong><span>▼</span></div><div class="entryBody"><div class="entryGrid"><div class="section">Measurements</div><div>Waist: ${e.waistCm?esc(waistText(e.waistCm)):"—"}</div><div class="section">Blood Pressure</div><div>SYS: ${esc(e.bpSys)||'—'}</div><div>DIA: ${esc(e.bpDia)||'—'}</div><div>PUL: ${esc(e.bpPul)||'—'}</div><div class="section">Fluids</div><div>Water: ${esc(e.water)||'—'}</div><div>Electrolytes: ${esc(e.electrolytes)||'—'}</div><div>Protein: ${esc(e.protein)||'—'}</div><div>Beverages: ${esc(e.beverages)||'—'}</div><div class="section">Meals</div><div>Breakfast: ${esc(e.breakfast)||'—'}</div><div>Lunch: ${esc(e.lunch)||'—'}</div><div>Tea: ${esc(e.tea)||'—'}</div><div class="section">Exercise & Supplements</div><div>Walk: ${esc(e.walk)||'—'}</div><div>Gym: ${esc(e.gym)||'—'}</div><div>Magnesium: ${esc(e.magnesium)||'—'}</div><div>Other supplement: ${esc(e.supplementOther)||'—'}</div><div class="section">Notes</div><div>Energy: ${esc(e.energy)||'—'}</div><div>Appetite: ${esc(e.appetite)||'—'}</div><div>Observations: ${esc(e.observations)||'—'}</div></div><div class="actions"><button class="secondary" onclick="editEntry(${e.id})">EDIT</button><button class="danger" onclick="delEntry(${e.id})">DELETE</button></div></div></div>`).join(''):'<p class="muted">No entries found.</p>';drawChart(entries);$('backupStatus').textContent='Last backup: '+(localStorage.getItem(BACKUP)||'Never')}
 
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('backup').onclick=()=>{protectWorkOnExit();download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),'my-reta-journey-backup.json');let d=new Date().toLocaleString();localStorage.setItem(BACKUP,d);render()}
 $('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(confirm('Replace current profile and data with this backup?')){profile=x.profile||profile;entries=x.entries||[];localStorage.setItem(PROFILE,JSON.stringify(profile));localStorage.setItem(KEY,JSON.stringify(entries));if(x.supplements)localStorage.setItem(SUPPS,JSON.stringify(x.supplements));clearDraft();if(x.draft)localStorage.setItem(DRAFT,JSON.stringify(x.draft));profileUI();loadTodayOnOpen();autoBackup();render()}}catch{alert('Could not read backup.')}e.target.value=''}
-$('csv').onclick=()=>{let cols=['date','weight','retaTime','waistCm','retaDose','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','energy','appetite','observations'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...entries.map(e=>cols.map(c=>q(e[c])).join(','))].join('\n');download(new Blob([csv],{type:'text/csv'}),'my-reta-journey.csv')}
+$('csv').onclick=()=>{let cols=['date','weight','retaTime','waistCm','retaDose','peptideType','peptideOther','bpSys','bpDia','bpPul','water','electrolytes','protein','beverages','breakfast','lunch','tea','walk','gym','exerciseOther','magnesium','supplementOther','energy','appetite','observations'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',csv=[cols.join(','),...entries.map(e=>cols.map(c=>q(e[c])).join(','))].join('\n');download(new Blob([csv],{type:'text/csv'}),'my-reta-journey.csv')}
 
 const AUTO='myRetaJourneyAutoBackupV73';
-const foodGroups={"Meats & poultry": "BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,MINCE,RIBS,DICED,SMALL GOODS,PATTIES,STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,SOUVLAKI,KEBAB,SATAY,CHINESE,KFC,MCDONALDS,TAKEAWAY", "Fish & seafood": "FISH,TUNA,SARDINES,OYSTERS,PRAWNS,LOBSTER,CRAB", "Eggs & dairy": "EGGS,YOGHURT", "Fruit, vegetables & salads": "FRUIT,VEGES,POTATO,KUMARA,TOMATO,ONION,COLE SLAW,SALAD,DRY,APRICOT,MANGO", "Grains & bread": "CEREAL,RICE,BREAD,TOAST,ROLL", "Desserts & spreads": "DESSERT,CAKE,ICE CREAM,TOPPINGS,STRAWBERRY,CHOCOLATE,PEANUT BUTTER,HONEY,JAM,VEGEMITE"};
+const foodGroups={"Meats & poultry": "BACON,PORK,BEEF,STEAK,CHICKEN,HAM,SAUSAGES,CHOPS,MINCE,RIBS,DICED,SMALL GOODS,PATTIES,STIR FRY,CURRY,ROAST,HOT POT,STEW,BROTH,SOUVLAKI,KEBAB,SATAY,CHINESE,KFC,MCDONALDS,TAKEAWAY,SOUP,NOODLES", "Fish & seafood": "FISH,TUNA,SARDINES,OYSTERS,PRAWNS,LOBSTER,CRAB", "Eggs & dairy": "EGGS,YOGHURT,CHEESE,COTTAGE,CREAM", "Fruit, vegetables & salads": "FRUIT,VEGES,POTATO,KUMARA,TOMATO,ONION,COLE SLAW,SALAD,DRY,APRICOT,MANGO", "Grains & bread": "CEREAL,RICE,BREAD,TOAST,ROLL", "Desserts & spreads": "DESSERT,CAKE,ICE CREAM,TOPPINGS,STRAWBERRY,CHOCOLATE,PEANUT BUTTER,HONEY,JAM,VEGEMITE"};
 let activeMeal='breakfast';
 $('recoverLocal').onclick=()=>{try{const x=JSON.parse(localStorage.getItem(AUTO)||'null');if(!x){alert('No local backup yet');return}if(!confirm('Restore the latest local backup?'))return;profile=x.profile;entries=x.entries;deleted=x.deleted||null;localStorage.setItem(PROFILE,JSON.stringify(profile));localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(SUPPS,JSON.stringify(x.supplements||[]));clearDraft();if(x.draft)localStorage.setItem(DRAFT,JSON.stringify(x.draft));profileUI();loadTodayOnOpen();render()}catch(e){alert('Could not restore local backup')}};
 
@@ -592,11 +594,23 @@ function mealUI(){
  const chosen=val(activeMeal).split(',').map(x=>x.trim().toUpperCase());
  document.querySelectorAll('[data-food]').forEach(b=>{let on=chosen.includes(b.dataset.food);b.classList.toggle('foodSelected',on);b.setAttribute('aria-pressed',on)});
 }
-Object.entries(foodGroups).forEach(([name,list])=>{const heading=document.createElement('h3');heading.textContent=name;$('foodMenu').appendChild(heading);const group=document.createElement('div');group.className='taps';$('foodMenu').appendChild(group);list.split(',').forEach(food=>{let b=document.createElement('button');b.type='button';b.className='tap';b.dataset.food=food;b.textContent=food;b.onclick=()=>{let a=val(activeMeal).split(',').map(x=>x.trim()).filter(Boolean);if(a.some(x=>x.toUpperCase()===food))a=a.filter(x=>x.toUpperCase()!==food);else a.push(food);$(activeMeal).value=a.join(', ');mealUI();saveDraft()};group.appendChild(b)});});
+Object.entries(foodGroups).forEach(([name,list])=>{const section=document.createElement('details');section.className='bpOlder';const heading=document.createElement('summary');heading.textContent=name;section.appendChild(heading);$('foodMenu').appendChild(section);const group=document.createElement('div');group.className='taps';section.appendChild(group);list.split(',').forEach(food=>{let b=document.createElement('button');b.type='button';b.className='tap';b.dataset.food=food;b.textContent=food;b.onclick=()=>{let a=val(activeMeal).split(',').map(x=>x.trim()).filter(Boolean);if(a.some(x=>x.toUpperCase()===food))a=a.filter(x=>x.toUpperCase()!==food);else a.push(food);$(activeMeal).value=a.join(', ');mealUI();saveDraft()};group.appendChild(b)});});
 document.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{activeMeal=b.dataset.meal;mealUI()});
 function snapshot(){return {profile,entries,supplements:JSON.parse(localStorage.getItem(SUPPS)||'[]'),draft:readDraft(),deleted,savedAt:new Date().toISOString()}}
-function autoBackup(){if(!profile)return;try{localStorage.setItem(AUTO,JSON.stringify(snapshot()));$('autosaveStatus').textContent='Saved & backed up locally';scheduleExternal();}catch(e){$('autosaveStatus').textContent='Backup failed — export manually';console.error(e)}}
-$('bpToggle').onclick=()=>{const p=$('bpHistoryPanel');p.hidden=!p.hidden;p.style.display=p.hidden?'none':'';$('bpToggle').textContent=p.hidden?'SHOW':'HIDE';$('bpToggle').setAttribute('aria-expanded',String(!p.hidden));};
+
+let externalHandle=null, externalPending=null, externalBusy=false, externalLast='', externalReady=false;
+const externalName='my-reta-journey-backup.json';
+function externalStatus(message){$('externalStatus').textContent=message;}
+function handleDB(mode,action){return new Promise((resolve,reject)=>{const req=indexedDB.open('myRetaExternalBackup',1);req.onupgradeneeded=()=>req.result.createObjectStore('settings');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('settings',mode),store=tx.objectStore('settings'),r=action(store);tx.oncomplete=()=>{db.close();resolve(r.result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)};};});}
+function externalPayload(){const x=snapshot();delete x.savedAt;return JSON.stringify(x);}
+async function drainExternal(){if(externalBusy||!externalHandle||!externalReady)return;externalBusy=true;try{while(externalPending!==null){const payload=externalPending;externalPending=null;if(payload===externalLast)continue;const stream=await externalHandle.createWritable();try{await stream.write(JSON.stringify({...JSON.parse(payload),savedAt:new Date().toISOString()},null,2));await stream.close();}catch(e){try{await stream.abort()}catch{}throw e;}externalLast=payload;externalStatus('External backup saved: '+new Date().toLocaleString()+' — '+externalHandle.name);}}catch(e){externalReady=false;externalStatus('External save failed or permission expired. Select Save External Backup Now or export manually.');}finally{externalBusy=false;}}
+function queueExternal(){if(!externalReady||!externalHandle||!profile)return;externalPending=externalPayload();void drainExternal();}
+async function initExternal(){if(!window.showSaveFilePicker){externalStatus('Automatic external overwrite unavailable in this browser. Use Backup My Data or Save External Backup Now and choose Documents / Files.');return;}try{externalHandle=await handleDB('readonly',s=>s.get('handle'));if(externalHandle){externalReady=(await externalHandle.queryPermission({mode:'readwrite'}))==='granted';externalLast=externalPayload();externalStatus(externalReady?'External backup connected: '+externalHandle.name:'Backup permission required. Select Save External Backup Now.');}}catch{externalStatus('Backup location could not be loaded. Choose a backup file again.');}}
+$('chooseExternal').onclick=async()=>{if(!window.showSaveFilePicker){$('backup').click();return;}try{const h=await window.showSaveFilePicker({suggestedName:externalName,startIn:'documents',types:[{description:'Reta JSON backup',accept:{'application/json':['.json']}}]});if(externalBusy){externalStatus('A backup is in progress. Try again shortly.');return;}externalHandle=h;externalReady=true;externalLast='';try{await handleDB('readwrite',s=>s.put(h,'handle'));}catch{externalStatus('Location cannot be remembered after restart.');}protectWorkOnExit();queueExternal();}catch(e){if(e.name!=='AbortError')externalStatus('Could not select backup file. Use Backup My Data.');}};
+$('writeExternal').onclick=async()=>{if(!window.showSaveFilePicker){$('backup').click();return;}if(!externalHandle){$('chooseExternal').click();return;}try{externalReady=(await externalHandle.requestPermission({mode:'readwrite'}))==='granted';if(!externalReady){externalStatus('Permission denied. Use Backup My Data.');return;}externalLast='';protectWorkOnExit();queueExternal();}catch{externalStatus('Could not save external backup. Choose the file again.');}};
+
+function autoBackup(){if(!profile)return;try{localStorage.setItem(AUTO,JSON.stringify(snapshot()));$('autosaveStatus').textContent='Saved & backed up locally';queueExternal();}catch(e){$('autosaveStatus').textContent='Backup failed — export manually';console.error(e)}}
+$('bpToggle').onclick=()=>{const hidden=$('bpHistoryPanel').classList.toggle('hidden');$('bpToggle').textContent=hidden?'SHOW':'HIDE';$('bpToggle').setAttribute('aria-expanded',String(!hidden));};
 $('bpOlder').addEventListener('toggle',()=>{$('bpOlderLabel').textContent=($('bpOlder').open?'Hide':'Show')+' older readings ('+$('bpOlderRows').querySelectorAll('tbody tr').length+')'});
 
 function syncWaist(){const cm=Number(val('waistCm'));$('waist').value=cm>0?Number((cm/($('waistUnit').value==='in'?2.54:1)).toFixed(4)):'';}
@@ -608,26 +622,15 @@ $('waistUnit').onchange=()=>{localStorage.setItem('myRetaWaistUnit',val('waistUn
 $('waist').oninput=()=>{const n=Number(val('waist'));$('waistCm').value=n>0?String(n*(val('waistUnit')==='in'?2.54:1)):'';saveDraft();};
 $('goalWeight').onclick=()=> $('editProfile').click();
 $('waistHistoryButton').onclick=()=>metricHistory('waistCm','Waist',3,waistText);
-$('retaHistoryButton').onclick=()=>metricHistory('retaDose','Last Reta',2,v=>v+' mg');
+function peptideName(e){return e.peptideType==='OTHER'?(e.peptideOther||'OTHER'):(e.peptideType||'RETA');}
+function peptideRows(){const type=val('dashboardPeptide'),other=val('dashboardOther').toUpperCase();return metricRows('retaDose').filter(e=>type==='OTHER'?e.peptideType==='OTHER'&&(!other||String(e.peptideOther||'').trim().toUpperCase()===other):(e.peptideType||'RETA')===type);}
+function dashboardPeptideChange(){ $('dashboardOther').classList.toggle('hidden',val('dashboardPeptide')!=='OTHER');localStorage.setItem('myRetaDashboardPeptide',val('dashboardPeptide'));localStorage.setItem('myRetaDashboardOther',val('dashboardOther'));dashboard();}
+$('dashboardPeptide').value=localStorage.getItem('myRetaDashboardPeptide')||'RETA';if(!val('dashboardPeptide'))$('dashboardPeptide').value='RETA';$('dashboardOther').value=localStorage.getItem('myRetaDashboardOther')||'';$('dashboardOther').classList.toggle('hidden',val('dashboardPeptide')!=='OTHER');
+$('dashboardPeptide').onchange=dashboardPeptideChange;$('dashboardOther').oninput=dashboardPeptideChange;
+$('peptideType').addEventListener('change',syncPeptideForm);
+$('retaHistoryButton').onclick=()=>{const rows=peptideRows(),table=a=>'<table class="bpHistoryTable"><thead><tr><th>Date</th><th>Peptide</th><th>Dose (mg)</th></tr></thead><tbody>'+a.map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(peptideName(e))+'</td><td>'+esc(e.retaDose)+'</td></tr>').join('')+'</tbody></table>';showModal('Last Peptide History',rows.length?table(rows.slice(0,2))+(rows.length>2?'<details><summary>Show older readings ('+(rows.length-2)+')</summary>'+table(rows.slice(2))+'</details>':''):'<p>No doses recorded for this selection.</p>');};
 
-
-let externalHandle=null, externalReady=false, externalQueue=Promise.resolve(), externalTimer=null, externalLast='';
-const externalName='my-reta-journey-backup.json';
-function externalStatus(message){$('externalStatus').textContent=message;}
-function backupDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('myRetaExternalBackup',1);r.onupgradeneeded=()=>r.result.createObjectStore('settings');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-async function handleStore(write,handle){const db=await backupDB();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('settings',write?'readwrite':'readonly');const store=tx.objectStore('settings');const r=write?store.put(handle,'file'):store.get('file');tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
-function externalPayload(){const x=snapshot();delete x.savedAt;return JSON.stringify(x);}
-function writeExternal(){if(!externalReady||!externalHandle||!profile)return Promise.resolve(false);const handle=externalHandle;const payload=externalPayload();externalQueue=externalQueue.catch(()=>false).then(async()=>{if(handle!==externalHandle||!externalReady)return false;if(payload===externalLast)return true;try{if(await handle.queryPermission({mode:'readwrite'})!=='granted')throw Error('Permission required');const writer=await handle.createWritable();try{await writer.write(JSON.stringify({...JSON.parse(payload),savedAt:new Date().toISOString()},null,2));await writer.close();}catch(e){try{await writer.abort()}catch{}throw e;}externalLast=payload;externalStatus('External backup saved: '+new Date().toLocaleString());return true;}catch(e){externalReady=false;externalStatus('External backup failed — choose Backup Location or save manually.');return false;}});return externalQueue;}
-function scheduleExternal(){if(!externalReady)return;clearTimeout(externalTimer);externalTimer=setTimeout(writeExternal,700);}
-async function manualExternal(){const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});const file=new File([blob],externalName,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My Reta Journey backup'});externalStatus('Share completed — verify the file in your chosen folder.');return;}catch(e){if(e.name==='AbortError')return;}}download(blob,externalName);externalStatus('Download requested — verify the file in your chosen folder.');}
-$('backupLocation').onclick=async()=>{if(!profile){alert('Create or restore your profile first.');return;}if(!window.showSaveFilePicker){protectWorkOnExit();await manualExternal();return;}try{const handle=await window.showSaveFilePicker({suggestedName:externalName,startIn:'documents',types:[{description:'JSON backup',accept:{'application/json':['.json']}}]});externalReady=false;await externalQueue;externalHandle=handle;externalLast='';externalReady=true;try{await handleStore(true,handle);}catch{externalStatus('Location cannot be remembered; choose it again next session.');}protectWorkOnExit();await writeExternal();}catch(e){if(e.name!=='AbortError')externalStatus('Could not select backup location — use Backup My Data.');}};
-$('saveExit').onclick=async()=>{if(!profile)return;protectWorkOnExit();if(externalReady){const ok=await writeExternal();if(ok){toast('Backup saved — safe to close');return;}}if(externalHandle){try{if(await externalHandle.requestPermission({mode:'readwrite'})==='granted'){externalReady=true;if(await writeExternal()){toast('Backup saved — safe to close');return;}}}catch{}}if(window.showSaveFilePicker){await $('backupLocation').onclick();}else await manualExternal();};
-async function restoreExternalHandle(){try{const handle=await handleStore(false);if(!handle)return;externalHandle=handle;if(await handle.queryPermission({mode:'readwrite'})==='granted'){externalReady=true;externalStatus('Backup location connected');}else externalStatus('Backup permission required — use Save & Exit to reconnect.');}catch{}}
-window.addEventListener('pagehide',()=>{clearTimeout(externalTimer);writeExternal();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(externalTimer);writeExternal();}});
-restoreExternalHandle();
-
-profileUI();updateTotals();mealUI();render();
+profileUI();updateTotals();mealUI();render();void initExternal();
 setInterval(ensureCurrentDay,60000);
 
 
